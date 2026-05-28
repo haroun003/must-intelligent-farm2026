@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>MUST Smart Farm Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">
+    <svg class="logo-svg" viewBox="0 0 38 38" fill="none">
+      <circle cx="19" cy="19" r="17" stroke="#00d4ff" stroke-width="1" opacity="0.3"/>
+      <path d="M19 5C19 5 9 14 9 22C9 27.5 13.5 32 19 32C24.5 32 29 27.5 29 22C29 14 19 5 19 5Z"
+        stroke="#00ff88" stroke-width="1.8" fill="rgba(0,255,136,0.07)"/>
+      <circle cx="19" cy="21" r="3.5" fill="#00ff88" opacity="0.9"/>
+      <line x1="19" y1="17" x2="19" y2="11" stroke="#00d4ff" stroke-width="1.2" stroke-dasharray="2 2"/>
+    </svg>
+    <div class="logo-text">
+      <h1>MUST SMART FARM</h1>
+      <p>Intelligent Irrigation Control &middot; ESP32 Live Monitor</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="pill" id="conn-pill"><span class="dot" id="conn-dot"></span><span id="conn-label">DISCONNECTED</span></div>
+    <div class="pill pill-yellow"><span class="dot"></span><span id="stage-pill">DAY -- INIT</span></div>
+    <div class="pill pill-red" id="fault-pill" style="display:none"><span>⚠ FAULT</span></div>
+    <div class="clock" id="clock">00:00:00</div>
+  </div>
+</header>
+
+<div class="conn-bar" id="connBar">
+  <div class="conn-group">
+    <label>ESP32 IP / BROKER IP</label>
+    <input type="text" id="brokerIP" value="192.168.1.100" placeholder="192.168.1.100"/>
+  </div>
+  <div class="conn-group">
+    <label>MODE</label>
+    <select id="connMode">
+      <option value="ws">WebSocket Direct (ESP32 port 81)</option>
+      <option value="mqtt">MQTT Broker (port 9001)</option>
+    </select>
+  </div>
+  <div class="conn-group">
+    <label>PORT</label>
+    <input type="text" id="connPort" value="81" placeholder="81"/>
+  </div>
+  <button class="ctrl-btn btn-c" onclick="connectNow()">CONNECT</button>
+  <button class="ctrl-btn btn-o" onclick="toggleConnBar()">HIDE</button>
+</div>
+
+<div class="alert-banner" id="alertBanner" style="display:none">
+  <span id="alertText">⚠ Alert</span>
+  <button onclick="document.getElementById('alertBanner').style.display='none'">✕</button>
+</div>
+
+<main class="main">
+
+  <div class="gauge-row">
+
+    <div class="card" style="animation-delay: 0.05s">
+      <div class="card-label">Temperature (DHT11)</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 150 96">
+          <defs>
+            <linearGradient id="g-temp" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#ff7b00"/>
+            </linearGradient>
+          </defs>
+          <path class="gauge-bg" d="M15 85 A60 60 0 0 1 135 85"/>
+          <path class="gauge-fill" id="arc-temp" d="M15 85 A60 60 0 0 1 135 85"
+            stroke="url(#g-temp)" stroke-dasharray="188" stroke-dashoffset="188"/>
+          <g id="ticks-temp"></g>
+          <text class="gauge-value" id="val-temp" x="75" y="68" font-size="26" fill="#ffd700">--</text>
+          <text class="gauge-unit" x="75" y="84">°C  (0 – 50)</text>
+        </svg>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val cyan" id="temp-min">--</div><div class="lbl">MIN</div></div>
+          <div class="mini-stat"><div class="val orange" id="temp-now">--</div><div class="lbl">NOW</div></div>
+          <div class="mini-stat"><div class="val red" id="temp-max">--</div><div class="lbl">MAX</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay: 0.1s">
+      <div class="card-label">Humidity (DHT11)</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 150 96">
+          <defs>
+            <linearGradient id="g-hum" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#0055cc"/>
+              <stop offset="100%" stop-color="#00d4ff"/>
+            </linearGradient>
+          </defs>
+          <path class="gauge-bg" d="M15 85 A60 60 0 0 1 135 85"/>
+          <path class="gauge-fill" id="arc-hum" d="M15 85 A60 60 0 0 1 135 85"
+            stroke="url(#g-hum)" stroke-dasharray="188" stroke-dashoffset="188"/>
+          <g id="ticks-hum"></g>
+          <text class="gauge-value" id="val-hum" x="75" y="68" font-size="26" fill="#00d4ff">--</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+        </svg>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val cyan" id="hum-min">--</div><div class="lbl">MIN</div></div>
+          <div class="mini-stat"><div class="val cyan" id="hum-now">--</div><div class="lbl">NOW</div></div>
+          <div class="mini-stat"><div class="val cyan" id="hum-max">--</div><div class="lbl">MAX</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay: 0.15s">
+      <div class="card-label">Tank Level (Ultrasonic)</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 150 96">
+          <defs>
+            <linearGradient id="g-tank" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff3355"/>
+              <stop offset="30%" stop-color="#ffd700"/>
+              <stop offset="70%" stop-color="#00d4ff"/>
+              <stop offset="100%" stop-color="#00ff88"/>
+            </linearGradient>
+          </defs>
+          <path class="gauge-bg" d="M15 85 A60 60 0 0 1 135 85"/>
+          <path class="gauge-fill" id="arc-tank" d="M15 85 A60 60 0 0 1 135 85"
+            stroke="url(#g-tank)" stroke-dasharray="188" stroke-dashoffset="188"/>
+          <g id="ticks-tank"></g>
+          <line id="tank-low-needle" x1="0" y1="0" x2="0" y2="0" stroke="#ff3355" stroke-width="2" stroke-dasharray="3 2" opacity="0.8"/>
+          <text class="gauge-value" id="val-tank" x="75" y="68" font-size="26" fill="#00ff88">--</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+        </svg>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val red">20%</div><div class="lbl">LOW</div></div>
+          <div class="mini-stat"><div class="val green" id="tank-now">--%</div><div class="lbl">NOW</div></div>
+          <div class="mini-stat"><div class="val cyan">100%</div><div class="lbl">FULL</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay: 0.2s">
+      <div class="card-label">Soil Moisture % (Kalman)</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 150 96">
+          <defs>
+            <linearGradient id="g-soil" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff3355"/>
+              <stop offset="40%" stop-color="#ffd700"/>
+              <stop offset="100%" stop-color="#00ff88"/>
+            </linearGradient>
+          </defs>
+          <path class="gauge-bg" d="M15 85 A60 60 0 0 1 135 85"/>
+          <path class="gauge-fill" id="arc-soil" d="M15 85 A60 60 0 0 1 135 85"
+            stroke="url(#g-soil)" stroke-dasharray="188" stroke-dashoffset="188"/>
+          <g id="ticks-soil"></g>
+          <line id="thresh-needle" x1="0" y1="0" x2="0" y2="0" stroke="#ffd700" stroke-width="2" stroke-dasharray="3 2" opacity="0.9"/>
+          <text class="gauge-value" id="val-soil" x="75" y="68" font-size="26" fill="#ffd700">--</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+        </svg>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val green" id="soil-now">--</div><div class="lbl">NOW</div></div>
+          <div class="mini-stat"><div class="val yellow" id="soil-thresh">--</div><div class="lbl">THRESH</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><div class="gauge-row">
+
+    <div class="card" style="animation-delay: 0.25s">
+      <div class="card-label">Water Level (WATER1 / A1)</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 150 96">
+          <defs>
+            <linearGradient id="g-wlvl" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ff3355"/>
+              <stop offset="50%" stop-color="#ffd700"/>
+              <stop offset="100%" stop-color="#00d4ff"/>
+            </linearGradient>
+          </defs>
+          <path class="gauge-bg" d="M15 85 A60 60 0 0 1 135 85"/>
+          <path class="gauge-fill" id="arc-wlvl" d="M15 85 A60 60 0 0 1 135 85"
+            stroke="url(#g-wlvl)" stroke-dasharray="188" stroke-dashoffset="188"/>
+          <g id="ticks-wlvl"></g>
+          <text class="gauge-value" id="val-wlvl" x="75" y="68" font-size="26" fill="#00d4ff">--</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+        </svg>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val cyan" id="wlvl-now">--%</div><div class="lbl">NOW</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay: 0.3s">
+      <div class="card-label">PID Output (Irrigation CMD)</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 150 96">
+          <defs>
+            <linearGradient id="g-pid" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#071526"/>
+              <stop offset="30%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#00d4ff"/>
+            </linearGradient>
+          </defs>
+          <path class="gauge-bg" d="M15 85 A60 60 0 0 1 135 85"/>
+          <path class="gauge-fill" id="arc-pid" d="M15 85 A60 60 0 0 1 135 85"
+            stroke="url(#g-pid)" stroke-dasharray="188" stroke-dashoffset="188"/>
+          <g id="ticks-pid"></g>
+          <line id="pid-thresh" x1="0" y1="0" x2="0" y2="0" stroke="#a855f7" stroke-width="2" stroke-dasharray="3 2" opacity="0.8"/>
+          <text class="gauge-value" id="val-pid" x="75" y="68" font-size="26" fill="#a855f7">--</text>
+          <text class="gauge-unit" x="75" y="84">% Kp2.5 Ki0.5 Kd0.8</text>
+        </svg>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val purple" id="pid-now">--</div><div class="lbl">PID</div></div>
+          <div class="mini-stat"><div class="val purple">30</div><div class="lbl">OPEN▲</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay: 0.35s">
+      <div class="card-label">Evapotranspiration (ET0)</div>
+      <div class="gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 150 96">
+          <defs>
+            <linearGradient id="g-et" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#00ff88"/>
+              <stop offset="100%" stop-color="#ff7b00"/>
+            </linearGradient>
+          </defs>
+          <path class="gauge-bg" d="M15 85 A60 60 0 0 1 135 85"/>
+          <path class="gauge-fill" id="arc-et" d="M15 85 A60 60 0 0 1 135 85"
+            stroke="url(#g-et)" stroke-dasharray="188" stroke-dashoffset="188"/>
+          <g id="ticks-et"></g>
+          <text class="gauge-value" id="val-et" x="75" y="68" font-size="26" fill="#ff7b00">--</text>
+          <text class="gauge-unit" x="75" y="84">mm/day (0 – 15)</text>
+        </svg>
+        <div class="mini-stats">
+          <div class="mini-stat"><div class="val orange" id="et-now">--</div><div class="lbl">ET0</div></div>
+          <div class="mini-stat"><div class="val cyan" id="wbal-now">--</div><div class="lbl">W.BAL</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="animation-delay: 0.4s">
+      <div class="card-label">Irrigation Events</div>
+      <div class="gauge-wrap" style="justify-content:center; padding-top:8px;">
+        <div class="big-num" id="irrig-count">--</div>
+        <div class="big-label">EVENTS TODAY</div>
+        <div class="mini-stats" style="margin-top:10px;">
+          <div class="mini-stat"><div class="val green" id="pump-badge">--</div><div class="lbl">PUMP</div></div>
+          <div class="mini-stat"><div class="val cyan" id="valve-badge">--</div><div class="lbl">VALVE</div></div>
+          <div class="mini-stat"><div class="val yellow" id="rain-badge">--</div><div class="lbl">RAIN</div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><div class="card chart-card" style="animation-delay: 0.45s">
+    <div class="card-label">Temp &amp; Humidity — Live</div>
+    <div class="chart-wrap"><canvas id="c-temp" class="line-chart"></canvas></div>
+    <div class="chart-legend">
+      <div class="legend-item"><span class="legend-dot" style="background:#ff7b00"></span>Temp °C</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#00d4ff"></span>Humidity %</div>
+    </div>
+  </div>
+
+  <div class="card chart-card" style="animation-delay: 0.5s">
+    <div class="card-label">Soil Moisture % — Live (dynamic threshold)</div>
+    <div class="chart-wrap"><canvas id="c-soil" class="line-chart"></canvas></div>
+    <div class="chart-legend">
+      <div class="legend-item"><span class="legend-dot" style="background:#00ff88"></span>Soil %</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#ffd700;opacity:0.7"></span>Dynamic Threshold</div>
+    </div>
+  </div>
+
+  <div class="status-2col">
+
+    <div class="status-inner">
+      <div class="card-label">System Status</div>
+      <div class="data-row"><span class="data-key">GROWTH STAGE</span><span class="data-val c-cyan" id="sys-stage">--</span></div>
+      <div class="data-row"><span class="data-key">DAYS SINCE PLANT</span><span class="data-val" style="color:#e2f0ff" id="sys-day">--</span></div>
+      <div class="data-row"><span class="data-key">DYN. THRESHOLD</span><span class="data-val c-yellow" id="sys-thresh">--</span></div>
+      <div class="data-row"><span class="data-key">WATER BALANCE</span><span class="data-val c-cyan" id="sys-wbal">--</span></div>
+      <div class="data-row"><span class="data-key">RAIN STATUS</span><span class="data-val c-green" id="sys-rain">--</span></div>
+      <div class="data-row"><span class="data-key">SYSTEM FAULT</span><span class="data-val c-green" id="sys-fault">NONE</span></div>
+      <div class="data-row"><span class="data-key">LAST UPDATE</span><span class="data-val muted" id="last-update">--</span></div>
+    </div>
+
+    <div class="status-inner">
+      <div class="card-label">Sensor Health</div>
+      <div class="sensor-grid">
+        <div class="sensor-item"><span class="sensor-dot" id="dot-soil"></span>SOIL (D3)</div>
+        <div class="sensor-item"><span class="sensor-dot" id="dot-rain"></span>RAIN (S3)</div>
+        <div class="sensor-item"><span class="sensor-dot" id="dot-dht"></span>DHT11 (D2)</div>
+        <div class="sensor-item"><span class="sensor-dot" id="dot-ultra"></span>ULTRASONIC</div>
+        <div class="sensor-item"><span class="sensor-dot" id="dot-tank"></span>TANK (A0)</div>
+        <div class="sensor-item"><span class="sensor-dot" id="dot-water"></span>WATER1 (A1)</div>
+      </div>
+
+      <div class="card-label" style="margin-top:14px;">Intelligent LED Status</div>
+      <div class="led-row">
+        <div class="led-item" id="led-red">    <div class="led-bulb red"></div>    <div>&lt;20%</div></div>
+        <div class="led-item" id="led-yellow"> <div class="led-bulb yellow"></div> <div>&lt;40%</div></div>
+        <div class="led-item" id="led-green">  <div class="led-bulb green"></div>  <div>&lt;60%</div></div>
+        <div class="led-item" id="led-blue">   <div class="led-bulb blue"></div>   <div>&lt;80%</div></div>
+        <div class="led-item" id="led-white">  <div class="led-bulb white"></div>  <div>FULL</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="card control-card" style="animation-delay: 0.55s">
+    <div class="card-label">Manual Control</div>
+    <div class="btn-grid">
+      <button class="ctrl-btn btn-g" onclick="sendCmd('PUMP_ON')">PUMP ON</button>
+      <button class="ctrl-btn btn-r" onclick="sendCmd('PUMP_OFF')">PUMP OFF</button>
+      <button class="ctrl-btn btn-c" onclick="sendCmd('VALVE_ON')">VALVE OPEN</button>
+      <button class="ctrl-btn btn-o" onclick="sendCmd('VALVE_OFF')">VALVE CLOSE</button>
+      <button class="ctrl-btn btn-c btn-active-c" id="btnAuto" onclick="sendMode('AUTO')">AUTO (PID)</button>
+      <button class="ctrl-btn btn-p" id="btnManual" onclick="sendMode('MANUAL')">MANUAL</button>
+    </div>
+    <div class="actuator-row">
+      <div class="act-badge">
+        <span class="act-name">PUMP (S2)</span>
+        <div class="act-right">
+          <span class="act-label c-orange" id="pump-lbl">--</span>
+          <div class="toggle off" id="pump-tog" onclick="sendCmd(document.getElementById('pump-lbl').textContent==='ON'?'PUMP_OFF':'PUMP_ON')"></div>
+        </div>
+      </div>
+      <div class="act-badge">
+        <span class="act-name">VALVE (SK)</span>
+        <div class="act-right">
+          <span class="act-label c-orange" id="valve-lbl">--</span>
+          <div class="toggle off" id="valve-tog" onclick="sendCmd(document.getElementById('valve-lbl').textContent==='OPEN'?'VALVE_OFF':'VALVE_ON')"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="style.js"></script>
+</body>
+</html>
