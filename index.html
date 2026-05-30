@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>MUST Smart Farm Dashboard</title>
   <link rel="stylesheet" href="style.css"/>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/paho-mqtt/1.0.1/mqttws31.min.js"></script>
+  
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 </head>
 <body>
 
@@ -31,24 +33,12 @@
   </div>
 </header>
 
-<div class="conn-bar" id="connBar">
+<div class="conn-bar" id="connBar" style="display: none;">
   <div class="conn-group">
-    <label>ESP32 IP / BROKER IP</label>
-    <input type="text" id="brokerIP" value="192.168.1.100" placeholder="192.168.1.100"/>
+    <label>DATABASE STATUS</label>
+    <input type="text" id="brokerIP" value="CONNECTED TO FIREBASE CLOUD" readonly style="color: #00ff88; font-weight: bold; text-align: center;"/>
   </div>
-  <div class="conn-group">
-    <label>MODE</label>
-    <select id="connMode">
-      <option value="ws">WebSocket Direct (ESP32 port 81)</option>
-      <option value="mqtt">MQTT Broker (port 9001)</option>
-    </select>
-  </div>
-  <div class="conn-group">
-    <label>PORT</label>
-    <input type="text" id="connPort" value="81" placeholder="81"/>
-  </div>
-  <button class="ctrl-btn btn-c" onclick="connectNow()">CONNECT</button>
-  <button class="ctrl-btn btn-o" onclick="toggleConnBar()">HIDE</button>
+  <button class="ctrl-btn btn-o" onclick="document.getElementById('connBar').style.display='none'">HIDE</button>
 </div>
 
 <div class="alert-banner" id="alertBanner" style="display:none">
@@ -164,7 +154,9 @@
       </div>
     </div>
 
-  </div><div class="gauge-row">
+  </div>
+
+  <div class="gauge-row">
 
     <div class="card" style="animation-delay: 0.25s">
       <div class="card-label">Water Level (WATER1 / A1)</div>
@@ -253,7 +245,9 @@
       </div>
     </div>
 
-  </div><div class="card chart-card" style="animation-delay: 0.45s">
+  </div>
+
+  <div class="card chart-card" style="animation-delay: 0.45s">
     <div class="card-label">Temp &amp; Humidity — Live</div>
     <div class="chart-wrap"><canvas id="c-temp" class="line-chart"></canvas></div>
     <div class="chart-legend">

@@ -1,24 +1,25 @@
 /* ============================================================
-   MUST SMART FARM DASHBOARD  —  style.css (Full Rewrite)
+   MUST SMART FARM DASHBOARD  —  style.css (Academic Edition)
+   Optimized for Modern Light Theme UI & Professional Delivery
    ============================================================ */
 @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap');
 
 :root {
-  /* BACKGROUND NA KADI (LIGHT MODE) */
-  --bg:      #f4f6f9;      /* Background kuu ya chini (Kijivu Chepesi) */
-  --surface: #ffffffd7;      /* Ndani ya kadi (Nyeupe Safi) */
-  --surface2:#eaedf2;      /* Sehemu ndogo za ndani za kadi */
-  --border:  #cbd5e1;      /* Mipaka ya kadi (Kijivu Laini) */
-  --accent:  #0077cc;      /* Bluu ya maandishi na herufi kubwa */
-  --text:    #1e293b;      /* Maandishi kuu ya chini (Slate-Dark) */
-  --muted:   #64748b;      /* Maandishi ya pembeni yasiyo na kipaumbele */
+  /* BACKGROUND AND CARDS (LIGHT MODE PRINCIPLES) */
+  --bg:        #f4f6f9;      /* Main layout background (Light Gray) */
+  --surface:   #ffffffd7;    /* Card body container (Clean White Accent) */
+  --surface2:  #eaedf2;      /* Internal structural elements and nested rows */
+  --border:    #cbd5e1;      /* Clean crisp borders (Slate-Light) */
+  --accent:    #0077cc;      /* Architectural text accent & deep branding primary */
+  --text:      #1e293b;      /* Dominant typography element (Slate-Dark) */
+  --muted:     #64748b;      /* Secondary descriptive text and structural labels */
   
-  /* RANGI ZA VITUFE NA SENSORER (ZIMEBORESHWA KWA WEUPE) */
-  --green:   #10b981;      
-  --yellow:  #f59e0b;
-  --orange:  #f97316;
-  --red:     #ef4444;
-  --purple:  #8b5cf6;
+  /* SENSOR STATUS INDICATOR COLOR CODES */
+  --green:     #10b981;      
+  --yellow:    #f59e0b;
+  --orange:    #f97316;
+  --red:       #ef4444;
+  --purple:    #8b5cf6;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +34,7 @@ body {
   min-height: 100vh;
 }
 
-/* ── HEADER (ILINDWA - INABAKI YA GIZA THABITI) ───────── */
+/* ── HEADER NAVIGATION (PROTECTED SOLID DARK CORE) ────── */
 .header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px 28px;
@@ -69,7 +70,7 @@ body {
 
 .clock { font-family:'Orbitron',monospace; font-size:.95rem; color:#00d4ff; letter-spacing:.1em; filter:drop-shadow(0 0 6px rgba(0,212,255,.4)); }
 
-/* ── CONNECTION BAR (ILINDWA - INABAKI YA GIZA) ───────── */
+/* ── NETWORK & PROTOCOL CONTROL BAR (SOLID DARK) ─────── */
 .conn-bar {
   display:flex; align-items:flex-end; gap:12px; flex-wrap:wrap;
   padding:10px 24px; 
@@ -88,7 +89,7 @@ body {
 }
 .conn-group input:focus, .conn-group select:focus { border-color: #00d4ff !important; }
 
-/* ── ALERT BANNER ────────────────────────────────────── */
+/* ── ACTIVE SYSTEM ALERT BANNER ──────────────────────── */
 .alert-banner {
   display:flex; align-items:center; justify-content:space-between;
   padding:10px 24px;
@@ -99,10 +100,10 @@ body {
 @keyframes slideDown { from{transform:translateY(-100%);opacity:0} to{transform:translateY(0);opacity:1} }
 .alert-banner button { background:none; border:none; color:var(--red); font-size:1rem; cursor:pointer; }
 
-/* ── MAIN GRID ───────────────────────────────────────── */
+/* ── LAYOUT RESPONSIVE GRID ──────────────────────────── */
 .main { padding:18px 22px; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
 
-/* ── CARDS (WEUPE + VIVULI LAINI VYA KISASA) ──────────── */
+/* ── ANALYTICAL CARDS (CLEAN SHADOW ARCHITECTURE) ────── */
 .card {
   background:var(--surface); 
   border:1px solid var(--border); 
@@ -131,7 +132,7 @@ body {
 }
 .card-label::before { content:''; display:block; width:3px; height:11px; border-radius:2px; background:var(--accent); flex-shrink:0; }
 
-/* ── GAUGE ROW ───────────────────────────────────────── */
+/* ── INSTRUMENT GAUGE ROWS ───────────────────────────── */
 .gauge-row { grid-column:span 4; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
 
 .gauge-wrap { display:flex; flex-direction:column; align-items:center; gap:6px; }
@@ -146,11 +147,11 @@ body {
 .mini-stat .val { font-family:'Orbitron',monospace; font-size:.95rem; font-weight:700; line-height:1; color: var(--text); }
 .mini-stat .lbl { font-size:.55rem; color:var(--muted); letter-spacing:.12em; text-transform:uppercase; margin-top:3px; }
 
-/* Big number */
+/* LARGE SYSTEM METRICS */
 .big-num { font-family:'Orbitron',monospace; font-size:3rem; font-weight:900; color:var(--accent); line-height:1; text-align:center; filter:drop-shadow(0 2px 4px rgba(0,119,204,0.15)); }
 .big-label { font-family:'Orbitron',monospace; font-size:.55rem; letter-spacing:.2em; color:var(--muted); text-align:center; margin-top:4px; text-transform:uppercase; }
 
-/* Colour utilities */
+/* STRUCTURAL CHROMATIC UTILITIES */
 .cyan   { color:var(--accent); }
 .green  { color:var(--green); }
 .yellow { color:var(--yellow); }
@@ -165,7 +166,7 @@ body {
 .c-red    { color:var(--red); }
 .c-cyan   { color:var(--accent); }
 
-/* ── CHARTS ──────────────────────────────────────────── */
+/* ── CHARTS GRAPHICS ARCHITECTURE ────────────────────── */
 .chart-card { grid-column:span 2; }
 .chart-wrap { position:relative; height:110px; margin-top:6px; }
 .chart-wrap canvas.line-chart { width:100%; height:100%; display:block; }
@@ -173,7 +174,7 @@ body {
 .legend-item  { display:flex; align-items:center; gap:6px; font-family:'Orbitron',monospace; font-size:.62rem; letter-spacing:.06em; color:var(--muted); }
 .legend-dot   { display:inline-block; width:20px; height:3px; border-radius:2px; }
 
-/* ── STATUS + SENSORS ────────────────────────────────── */
+/* ── HARDWARE MATRIX & METRIC MONITORING ─────────────── */
 .status-2col  { grid-column:span 2; display:grid; grid-template-columns:1fr 1fr; gap:14px; }
 .status-inner { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:18px; }
 .data-row     { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px solid rgba(0,0,0,0.06); font-size:.76rem; }
@@ -187,7 +188,7 @@ body {
 .sensor-dot.err  { background:var(--red);    box-shadow:0 0 6px var(--red); }
 .sensor-dot.warn { background:var(--yellow); box-shadow:0 0 6px var(--yellow); }
 
-/* LED status row */
+/* HARDWARE COUPLING: PIN LED ARRAYS */
 .led-row { display:flex; gap:6px; margin-top:6px; }
 .led-item { display:flex; flex-direction:column; align-items:center; gap:4px; font-family:'Orbitron',monospace; font-size:.5rem; color:var(--muted); letter-spacing:.08em; flex:1; }
 .led-bulb { width:18px; height:18px; border-radius:50%; border:1px solid; transition:box-shadow .3s, background .3s; }
@@ -202,7 +203,7 @@ body {
 .led-bulb.on.blue   { background:var(--accent); box-shadow:0 0 8px var(--accent); }
 .led-bulb.on.white  { background:#475569;        box-shadow:0 0 8px #475569; }
 
-/* ── CONTROL (VITUFE VYA BUTTONS) ────────────────────── */
+/* ── ACTUATOR MANUAL CONTROL PANEL BUTTONS ───────────── */
 .control-card { grid-column:span 2; }
 .btn-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
 .ctrl-btn {
@@ -236,7 +237,7 @@ body {
 .act-right    { display:flex; align-items:center; gap:8px; }
 .act-label    { font-family:'Orbitron',monospace; font-size:.6rem; font-weight:700; color: var(--text); }
 
-/* Toggles */
+/* HARDWARE SWITCHES (TOGGLES) */
 .toggle { width:34px; height:19px; border-radius:100px; position:relative; cursor:pointer; border:1px solid; transition:background .3s,border-color .3s; }
 .toggle.on  { background:rgba(16,185,129,.15);  border-color:var(--green); }
 .toggle.off { background:rgba(249,115,22,.15);  border-color:var(--orange); }
@@ -244,16 +245,15 @@ body {
 .toggle.on::after  { left:18px; background:var(--green);  box-shadow:0 0 4px var(--green); }
 .toggle.off::after { left:3px;  background:var(--orange); box-shadow:0 0 4px var(--orange); }
 
-/* ── FOOTER BAR (UTEPE MPYA WA CHINI) ────────────────── */
+/* ── FOOTER FRAMEBAR (DEEP ACADEMIC CORE BRANDING) ───── */
 .footer-bar {
-  background: linear-gradient(135deg, #040c18, #071526) !important; /* Giza thabiti linalofanana na header */
+  background: linear-gradient(135deg, #040c18, #071526) !important; 
   border-top: 1px solid #0e2d4d !important;
   padding: 16px 24px;
-  margin-top: 30px; /* Inatengeneza nafasi kati ya kadi na utepe wa chini */
+  margin-top: 30px; 
   position: relative;
   text-align: center;
 }
-/* Ule mstari wa neon unaong'aa juu ya utepe wa chini */
 .footer-bar::before {
   content: '';
   position: absolute;
@@ -282,7 +282,7 @@ body {
   text-transform: uppercase;
 }
 
-/* ── SCROLLBAR + RESPONSIVE ──────────────────────────── */
+/* ── WEB PLATFORM ENGINE SCROLLBARS & MEDIA RESPONSIVE ── */
 ::-webkit-scrollbar       { width:5px; }
 ::-webkit-scrollbar-track { background:var(--bg); }
 ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
