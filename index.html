@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -65,7 +66,7 @@
             stroke="url(#g-temp)" stroke-dasharray="188" stroke-dashoffset="188"/>
           <g id="ticks-temp"></g>
           <text class="gauge-value" id="val-temp" x="75" y="68" font-size="26" fill="#ffd700">--</text>
-          <text class="gauge-unit" x="75" y="84">°C  (0 – 50)</text>
+          <text class="gauge-unit" x="75" y="84">&deg;C  (0 &ndash; 50)</text>
         </svg>
         <div class="mini-stats">
           <div class="mini-stat"><div class="val cyan" id="temp-min">--</div><div class="lbl">MIN</div></div>
@@ -90,7 +91,7 @@
             stroke="url(#g-hum)" stroke-dasharray="188" stroke-dashoffset="188"/>
           <g id="ticks-hum"></g>
           <text class="gauge-value" id="val-hum" x="75" y="68" font-size="26" fill="#00d4ff">--</text>
-          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 &ndash; 100)</text>
         </svg>
         <div class="mini-stats">
           <div class="mini-stat"><div class="val cyan" id="hum-min">--</div><div class="lbl">MIN</div></div>
@@ -118,7 +119,7 @@
           <g id="ticks-tank"></g>
           <line id="tank-low-needle" x1="0" y1="0" x2="0" y2="0" stroke="#ff3355" stroke-width="2" stroke-dasharray="3 2" opacity="0.8"/>
           <text class="gauge-value" id="val-tank" x="75" y="68" font-size="26" fill="#00ff88">--</text>
-          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 &ndash; 100)</text>
         </svg>
         <div class="mini-stats">
           <div class="mini-stat"><div class="val red">20%</div><div class="lbl">LOW</div></div>
@@ -145,7 +146,7 @@
           <g id="ticks-soil"></g>
           <line id="thresh-needle" x1="0" y1="0" x2="0" y2="0" stroke="#ffd700" stroke-width="2" stroke-dasharray="3 2" opacity="0.9"/>
           <text class="gauge-value" id="val-soil" x="75" y="68" font-size="26" fill="#ffd700">--</text>
-          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 &ndash; 100)</text>
         </svg>
         <div class="mini-stats">
           <div class="mini-stat"><div class="val green" id="soil-now">--</div><div class="lbl">NOW</div></div>
@@ -174,7 +175,7 @@
             stroke="url(#g-wlvl)" stroke-dasharray="188" stroke-dashoffset="188"/>
           <g id="ticks-wlvl"></g>
           <text class="gauge-value" id="val-wlvl" x="75" y="68" font-size="26" fill="#00d4ff">--</text>
-          <text class="gauge-unit" x="75" y="84">%  (0 – 100)</text>
+          <text class="gauge-unit" x="75" y="84">%  (0 &ndash; 100)</text>
         </svg>
         <div class="mini-stats">
           <div class="mini-stat"><div class="val cyan" id="wlvl-now">--%</div><div class="lbl">NOW</div></div>
@@ -223,7 +224,7 @@
             stroke="url(#g-et)" stroke-dasharray="188" stroke-dashoffset="188"/>
           <g id="ticks-et"></g>
           <text class="gauge-value" id="val-et" x="75" y="68" font-size="26" fill="#ff7b00">--</text>
-          <text class="gauge-unit" x="75" y="84">mm/day (0 – 15)</text>
+          <text class="gauge-unit" x="75" y="84">mm/day (0 &ndash; 15)</text>
         </svg>
         <div class="mini-stats">
           <div class="mini-stat"><div class="val orange" id="et-now">--</div><div class="lbl">ET0</div></div>
@@ -248,16 +249,16 @@
   </div>
 
   <div class="card chart-card" style="animation-delay: 0.45s">
-    <div class="card-label">Temp &amp; Humidity — Live</div>
+    <div class="card-label">Temp &amp; Humidity &mdash; Live</div>
     <div class="chart-wrap"><canvas id="c-temp" class="line-chart"></canvas></div>
     <div class="chart-legend">
-      <div class="legend-item"><span class="legend-dot" style="background:#ff7b00"></span>Temp °C</div>
+      <div class="legend-item"><span class="legend-dot" style="background:#ff7b00"></span>Temp &deg;C</div>
       <div class="legend-item"><span class="legend-dot" style="background:#00d4ff"></span>Humidity %</div>
     </div>
   </div>
 
   <div class="card chart-card" style="animation-delay: 0.5s">
-    <div class="card-label">Soil Moisture % — Live (dynamic threshold)</div>
+    <div class="card-label">Soil Moisture % &mdash; Live (dynamic threshold)</div>
     <div class="chart-wrap"><canvas id="c-soil" class="line-chart"></canvas></div>
     <div class="chart-legend">
       <div class="legend-item"><span class="legend-dot" style="background:#00ff88"></span>Soil %</div>
@@ -301,29 +302,41 @@
 
   </div>
 
+  <div class="card recommendations-card" style="animation-delay: 0.52s; margin-bottom: 20px;">
+    <div class="card-label">🤖 Smart System Recommendations & Insights</div>
+    <div class="recommendations-content" id="recommendationsContainer" style="padding: 10px 0; color: #e2f0ff; font-size: 14px; line-height: 1.5;">
+      <div class="recommendation-item" style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 12px; background: rgba(0, 212, 255, 0.05); border-left: 3px solid #00d4ff; border-radius: 4px;">
+        <span style="font-size: 16px;">ℹ️</span>
+        <div>
+          <strong>System Initialized:</strong> Awaiting real-time telemetry from ESP32 microcontrollers to generate rule-based predictive insights.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div class="card control-card" style="animation-delay: 0.55s">
     <div class="card-label">Manual Control</div>
     <div class="btn-grid">
-      <button class="ctrl-btn btn-g" onclick="sendCmd('PUMP_ON')">PUMP ON</button>
-      <button class="ctrl-btn btn-r" onclick="sendCmd('PUMP_OFF')">PUMP OFF</button>
-      <button class="ctrl-btn btn-c" onclick="sendCmd('VALVE_ON')">VALVE OPEN</button>
-      <button class="ctrl-btn btn-o" onclick="sendCmd('VALVE_OFF')">VALVE CLOSE</button>
+      <button class="ctrl-btn btn-g" onclick="sendCmd('REFILLING_PUMP_ON')">REFILLING PUMP ON</button>
+      <button class="ctrl-btn btn-r" onclick="sendCmd('REFILLING_PUMP_OFF')">REFILLING PUMP OFF</button>
+      <button class="ctrl-btn btn-c" onclick="sendCmd('IRRIGATION_PUMP_ON')">IRRIGATION PUMP ON</button>
+      <button class="ctrl-btn btn-o" onclick="sendCmd('IRRIGATION_PUMP_OFF')">IRRIGATION PUMP OFF</button>
       <button class="ctrl-btn btn-c btn-active-c" id="btnAuto" onclick="sendMode('AUTO')">AUTO (PID)</button>
       <button class="ctrl-btn btn-p" id="btnManual" onclick="sendMode('MANUAL')">MANUAL</button>
     </div>
     <div class="actuator-row">
       <div class="act-badge">
-        <span class="act-name">PUMP (S2)</span>
+        <span class="act-name">REFILLING PUMP (S2)</span>
         <div class="act-right">
           <span class="act-label c-orange" id="pump-lbl">--</span>
-          <div class="toggle off" id="pump-tog" onclick="sendCmd(document.getElementById('pump-lbl').textContent==='ON'?'PUMP_OFF':'PUMP_ON')"></div>
+          <div class="toggle off" id="pump-tog" onclick="sendCmd(document.getElementById('pump-lbl').textContent==='ON'?'REFILLING_PUMP_OFF':'REFILLING_PUMP_ON')"></div>
         </div>
       </div>
       <div class="act-badge">
-        <span class="act-name">VALVE (SK)</span>
+        <span class="act-name">IRRIGATION PUMP</span>
         <div class="act-right">
           <span class="act-label c-orange" id="valve-lbl">--</span>
-          <div class="toggle off" id="valve-tog" onclick="sendCmd(document.getElementById('valve-lbl').textContent==='OPEN'?'VALVE_OFF':'VALVE_ON')"></div>
+          <div class="toggle off" id="valve-tog" onclick="sendCmd(document.getElementById('valve-lbl').textContent==='ON'?'IRRIGATION_PUMP_OFF':'IRRIGATION_PUMP_ON')"></div>
         </div>
       </div>
     </div>
@@ -333,7 +346,7 @@
 
 <footer class="footer-bar">
   <div class="footer-content">
-    <p>© 2026 MUST SMART FARM.</p>
+    <p>&copy; 2026 MUST SMART FARM.</p>
     <p class="footer-sub">Intelligent Irrigation System</p>
   </div>
 </footer>
@@ -341,3 +354,5 @@
 <script src="style.js"></script>
 </body>
 </html>
+
+```

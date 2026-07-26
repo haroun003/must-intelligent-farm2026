@@ -1,6 +1,8 @@
+```javascript
 /* ============================================================
    MUST SMART FARM DASHBOARD  —  script.js (Firebase Native)
    Matches ESP32 JSON Payload 1-to-1 & Retains All Custom Engines
+   + Rule-Based Intelligence Engine Advisory System
    ============================================================ */
 
 // ── CONFIGURATION & CENTRAL SYSTEM STATE ──
@@ -257,10 +259,68 @@ function handleData(d) {
   setSensorDot('dot-dht',   d.dht_ok !== false);
   setSensorDot('dot-ultra', d.ultra_ok !== false);
   setSensorDot('dot-tank',  d.tank_ok !== false);
-  setSensorDot('dot-water', d.water_ok !== false); // Retained final transducer check
+  setSensorDot('dot-water', d.water_ok !== false);
 
   pushPoint(temp, hum, soil, thresh);
   checkAlerts(d, thresh);
+  updateRecommendations(d, thresh);
+}
+
+// ── RULE-BASED INTELLIGENCE ENGINE ADVISORY LOGIC ──
+function updateRecommendations(d, thresh) {
+  var container = document.getElementById('recommendations-content');
+  if (!container) return;
+  
+  var msgs = [];
+  var tank = parseFloat(d.tank) || 0;
+  var soil = parseFloat(d.soil) || 0;
+  var temp = parseFloat(d.temp) || 0;
+  var rain = d.rain === 1 || d.rain === true;
+  var fault = d.fault === 1 || d.fault === true || d.fault === "SYSTEM_ERR";
+  var pump = d.pump === 1 || d.pump === true;
+
+  // 1. Refilling & Tank Storage Rules
+  if (tank > 20 && tank <= 26) {
+    msgs.push({type: 'info', text: 'ℹ️ <strong>Tank Refilling Prediction:</strong> Water level has reached ' + tank.toFixed(0) + '% and continues to decline. The Refilling Pump is projected to trigger automatically shortly.'});
+  } else if (tank <= 20 && pump) {
+    msgs.push({type: 'success', text: '🟢 <strong>Active Refilling:</strong> Water level is below 20%. The Refilling Pump is actively operating (ON) to replenish the main storage tank.'});
+  } else if (tank <= 20 && !pump) {
+    msgs.push({type: 'critical', text: '🚨 <strong>Refilling Fault:</strong> Water level is below 20% but the Refilling Pump remains OFF. Inspect wiring or switch to Manual Control to prevent dry-out.'});
+  }
+
+  // 2. Irrigation & Soil Moisture Rules
+  if (soil <= thresh && pump) {
+    msgs.push({type: 'success', text: '💧 <strong>Field Irrigation Active:</strong> Soil moisture has reached the lower threshold limit. Irrigation Pump is active (ON) to restore optimal moisture.'});
+  } else if (temp >= 32) {
+    msgs.push({type: 'warning', text: '🔥 <strong>Thermal Stress Warning:</strong> Ambient temperatures are exceptionally high (' + temp.toFixed(1) + '°C). Foliar transpiration is elevated; monitoring root-zone uptake.'});
+  }
+
+  // 3. Overflow Protection & Spill Rules
+  if (tank >= 85 && tank <= 95 && pump) {
+    msgs.push({type: 'info', text: '📈 <strong>Capacity Forecast:</strong> Tank level is at ' + tank.toFixed(0) + '%. Projected to reach 100% capacity shortly for automatic pump shutdown.'});
+  } else if (tank >= 98 && pump) {
+    msgs.push({type: 'critical', text: '🚨 <strong>CRITICAL OVERFLOW RISK:</strong> Tank is fully saturated, but Refilling Pump remains ON! Immediately shut down pump manually.'});
+  } else if (tank >= 100 && !pump) {
+    msgs.push({type: 'success', text: '🟢 <strong>Tank Secure Status:</strong> Storage tank has reached 100% capacity. Refilling Pump automatically deactivated to prevent overflow.'});
+  }
+
+  if (d.water_leak || d.spill_detected) {
+    msgs.push({type: 'critical', text: '⚠️ <strong>External Spillage Alert:</strong> Secondary safety sensor (WATER1 / A1) detected water outside containment. Pumping operations suspended.'});
+  }
+
+  if (fault) {
+    msgs.push({type: 'critical', text: '🔴 <strong>Hardware Fault Detected:</strong> System supervisor reported structural fault. Run diagnostic verification.'});
+  }
+
+  if (msgs.length === 0) {
+    msgs.push({type: 'info', text: '✅ <strong>System Stable:</strong> All hydrological, thermal, and mechanical parameters are operating within nominal academic thresholds.'});
+  }
+
+  // Render HTML to DOM
+  container.innerHTML = msgs.map(function(m) {
+    var borderCol = m.type === 'critical' ? '#ef4444' : (m.type === 'warning' ? '#f59e0b' : (m.type === 'success' ? '#10b981' : '#0077cc'));
+    return '<div class="recommendation-item" style="border-left-color: ' + borderCol + ';"><span>' + m.text + '</span></div>';
+  }).join('');
 }
 
 // ── MAIN RESERVOIR MULTI-LED STRIP DRIVER ──
@@ -317,7 +377,6 @@ function connectFirebase() {
 function sendCmd(cmd) {
   if (!S.connected) return;
   
-  // Maps discrete user toggle events directly into standard relational cloud properties
   if (cmd === 'PUMP_ON')   database.ref('/live_data').update({ pump: 1 });
   if (cmd === 'PUMP_OFF')  database.ref('/live_data').update({ pump: 0 });
   if (cmd === 'VALVE_ON')  database.ref('/live_data').update({ valve: 1 });
@@ -361,3 +420,5 @@ window.addEventListener('load', function(){
   setConnStatus('disconnected'); 
   connectFirebase(); 
 });
+
+```

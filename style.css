@@ -1,3 +1,4 @@
+```css
 /* ============================================================
    MUST SMART FARM DASHBOARD  —  style.css (Academic Edition)
    Optimized for Modern Light Theme UI & Professional Delivery
@@ -203,6 +204,27 @@ body {
 .led-bulb.on.blue   { background:var(--accent); box-shadow:0 0 8px var(--accent); }
 .led-bulb.on.white  { background:#475569;        box-shadow:0 0 8px #475569; }
 
+/* ── RECOMMENDATIONS CARD STYLING ────────────────────── */
+.recommendations-card { grid-column: span 4; }
+.recommendations-content { display: flex; flex-direction: column; gap: 8px; }
+.recommendation-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  color: var(--text);
+  line-height: 1.5;
+  transition: transform 0.2s ease;
+}
+.recommendation-item:hover {
+  transform: translateX(2px);
+}
+
 /* ── ACTUATOR MANUAL CONTROL PANEL BUTTONS ───────────── */
 .control-card { grid-column:span 2; }
 .btn-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
@@ -290,12 +312,14 @@ body {
 @media (max-width:1024px) {
   .main { grid-template-columns:repeat(2,1fr); }
   .gauge-row { grid-column:span 2; grid-template-columns:repeat(2,1fr); }
-  .chart-card, .control-card, .status-2col { grid-column:span 2; }
+  .chart-card, .control-card, .status-2col, .recommendations-card { grid-column:span 2; }
 }
 @media (max-width:600px) {
   .main { grid-template-columns:1fr; padding:10px; }
   .gauge-row { grid-column:span 1; grid-template-columns:repeat(2,1fr); }
-  .chart-card, .control-card, .status-2col { grid-column:span 1; }
+  .chart-card, .control-card, .status-2col, .recommendations-card { grid-column:span 1; }
   .status-2col { grid-template-columns:1fr; }
   .header { flex-wrap:wrap; gap:10px; }
 }
+
+```
