@@ -1,4 +1,3 @@
-```javascript
 /* ============================================================
    MUST SMART FARM DASHBOARD  —  script.js (Firebase Native)
    Matches ESP32 JSON Payload 1-to-1 & Retains All Custom Engines
@@ -7,8 +6,16 @@
 
 // ── CONFIGURATION & CENTRAL SYSTEM STATE ──
 var CFG = {
-  databaseURL: "https://must-intelligent-farm-4f9fa-default-rtdb.firebaseio.com/",
-  maxPoints:   40                     
+  firebaseConfig: {
+    apiKey: "AIzaSyBGw8moWuL2ozCiHSYSTgeBf7-o57DUEiY",
+    authDomain: "must-intelligent-farm-4f9fa.firebaseapp.com",
+    databaseURL: "https://must-intelligent-farm-4f9fa-default-rtdb.firebaseio.com/",
+    projectId: "must-intelligent-farm-4f9fa",
+    storageBucket: "must-intelligent-farm-4f9fa.firebasestorage.app",
+    messagingSenderId: "281981491427",
+    appId: "1:281981491427:web:136aa2dcd4924f546e0dd6"
+  },
+  maxPoints: 40                     
 };
 
 var S = {
@@ -24,8 +31,8 @@ var S = {
   lastThresh: 65
 };
 
-// Initialize Firebase Production Instance
-firebase.initializeApp({ databaseURL: CFG.databaseURL });
+// Initialize Firebase Production Instance (Compat/Namespaced SDK Integration)
+firebase.initializeApp(CFG.firebaseConfig);
 var database = firebase.database();
 
 // ── REALTIME HEADER CLOCK ENGINE ──
@@ -55,7 +62,7 @@ function drawTicks(gId, cx, cy, r, count) {
     var l = document.createElementNS('http://www.w3.org/2000/svg','line');
     l.setAttribute('x1', cx+(r+4)*Math.cos(a));   l.setAttribute('y1', cy+(r+4)*Math.sin(a));
     l.setAttribute('x2', cx+(isMaj?r-10:r-6)*Math.cos(a)); l.setAttribute('y2', cy+(isMaj?r-10:r-6)*Math.sin(a));
-    l.setAttribute('stroke', isMaj?'#cbd5e1':'#eaedf2'); // Matches modern clean visibility rules
+    l.setAttribute('stroke', isMaj?'#cbd5e1':'#eaedf2'); 
     l.setAttribute('stroke-width', isMaj?'1.5':'1');
     g.appendChild(l);
   }
@@ -91,7 +98,6 @@ function initChart(id, datasets, opts) {
     var min = opts.min, max = opts.max;
     var n = datasets[0].data.length; if (n < 2) return;
 
-    // Grid Mapping (Optimized for light-surface modern cards)
     ctx.strokeStyle='rgba(203, 213, 225, 0.4)'; ctx.lineWidth=1;
     for (var i=0; i<=4; i++){
       var y=pad.t+(i/4)*ch;
@@ -100,7 +106,6 @@ function initChart(id, datasets, opts) {
       ctx.fillText(Math.round(max-(i/4)*(max-min)), pad.l-3, y+3);
     }
 
-    // Horizontal Timestamp Labels Axis
     if (opts.labels && opts.labels.length===n) {
       ctx.fillStyle='#64748b'; ctx.font='7px Exo 2,sans-serif'; ctx.textAlign='center';
       var step=Math.max(1,Math.floor(n/6));
@@ -108,7 +113,6 @@ function initChart(id, datasets, opts) {
         ctx.fillText(opts.labels[j], pad.l+(j/(n-1))*cw, H-pad.b+11);
     }
 
-    // Dynamic Upper/Lower Threshold Tracing Lines
     if (opts.threshData && opts.threshData.length===n) {
       for (var k=0; k<n-1; k++){
         var ty1=pad.t+((max-opts.threshData[k])/(max-min))*ch;
@@ -120,7 +124,6 @@ function initChart(id, datasets, opts) {
       ctx.setLineDash([]);
     }
 
-    // Dynamic Dataset Curve Rendering
     datasets.forEach(function(ds){
       var pts=ds.data.map(function(v,i){
         return {x:pad.l+(i/(n-1))*cw, y:pad.t+((max-v)/(max-min))*ch};
@@ -144,7 +147,6 @@ function initChart(id, datasets, opts) {
   window.addEventListener('resize',render);
 }
 
-// Instantiate Diagnostic Visual Curves
 initChart('c-temp',[{data:S.tempHist, color:'#f97316'},{data:S.humHist, color:'#0077cc'}],{min:0,max:100,labels:S.timeLabels});
 initChart('c-soil',[{data:S.soilHist, color:'#10b981'}],{min:0,max:100,labels:S.timeLabels,threshData:S.threshHist});
 
@@ -163,24 +165,20 @@ function pushPoint(temp,hum,soil,thresh){
 function handleData(d) {
   if (!d) return;
 
-  // Environment Temperature Parsing (DHT11)
   var temp = parseFloat(d.temp) || 0;
   if (temp < S.tempMin) S.tempMin = temp; if (temp > S.tempMax) S.tempMax = temp;
   setGauge('arc-temp','val-temp', temp, 0, 50, 1);
   setText('temp-min', S.tempMin.toFixed(1)+'°C'); setText('temp-now', temp.toFixed(1)+'°C'); setText('temp-max', S.tempMax.toFixed(1)+'°C');
 
-  // Relative Air Humidity Parsing (DHT11)
   var hum = parseFloat(d.humidity || d.hum) || 0;
   if (hum < S.humMin) S.humMin = hum; if (hum > S.humMax) S.humMax = hum;
   setGauge('arc-hum','val-hum', hum, 0, 100, 0);
   setText('hum-min', S.humMin.toFixed(0)+'%'); setText('hum-now', hum.toFixed(0)+'%'); setText('hum-max', S.humMax.toFixed(0)+'%');
 
-  // Main Reservoir Water Level Parsing (Ultrasonic)
   var tank = parseFloat(d.tank) || 0;
   setGauge('arc-tank','val-tank', tank, 0, 100, 0);
   setText('tank-now', tank.toFixed(0)+'%');
 
-  // Soil Moisture Tracking (Kalman Filter Data Sub-node)
   var soil = parseFloat(d.soil) || 0;
   var thresh = parseInt(d.threshold) || 65;
   setGauge('arc-soil','val-soil', soil, 0, 100, 0);
@@ -189,17 +187,14 @@ function handleData(d) {
   setText('soil-thresh', thresh+'%');
   S.lastThresh = thresh;
 
-  // Secondary Crop-line Water Level Transducer (A1 Node)
   var wlvl = parseInt(d.wlvl || d.water_lvl) || 0;
   setGauge('arc-wlvl','val-wlvl', wlvl, 0, 100, 0);
   setText('wlvl-now', wlvl+'%');
 
-  // Actuator Control Loop Calculations (PID Output Profile)
   var pid = parseFloat(d.pid || d.pid_out) || 0;
   setGauge('arc-pid','val-pid', pid, 0, 100, 1);
   setText('pid-now', pid.toFixed(1)+'%');
 
-  // Daily Atmospheric Physics Profiles (Evapotranspiration Estimation)
   var et = parseFloat(d.et0 || d.et_daily) || 5.2;
   var wbal = parseFloat(d.wbal || d.water_bal) || -1.4;
   setGauge('arc-et','val-et', et, 0, 15, 2);
@@ -208,7 +203,6 @@ function handleData(d) {
 
   setText('irrig-count', d.events_today || d.irrig_count || 0);
 
-  // Synchronize System Operational Mode State
   if (d.mode && d.mode !== S.sysMode) {
     S.sysMode = d.mode;
     var bA = document.getElementById('btnAuto'), bM = document.getElementById('btnManual');
@@ -216,13 +210,11 @@ function handleData(d) {
     if (bM) bM.className = 'ctrl-btn btn-p' + (S.sysMode === 'MANUAL' ? ' btn-active-p' : '');
   }
 
-  // Actuator Dynamic Relays Realtime Validation
   S.pump  = (d.pump == 1 || d.pump === true);
   S.valve = (d.valve == 1 || d.valve === true);
   updateActUI();
   updateLEDs(tank);
 
-  // Agronomic Timeline Monitoring Metadata
   var stage = d.stage || 'Vegetative';
   var day   = d.day   || 24;
   setText('sys-stage',  stage.toUpperCase());
@@ -233,14 +225,12 @@ function handleData(d) {
   setText('stage-pill', stage.toUpperCase() + ' STAGE');
   setText('last-update', new Date().toLocaleTimeString('en-US',{hour12:false}));
 
-  // System Hardware Structural Diagnostics (Fault Supervision)
   var fault = (d.fault == 1 || d.fault === true || d.fault === "SYSTEM_ERR");
   var faultEl = document.getElementById('sys-fault');
   if (faultEl) { faultEl.textContent = fault ? '⚠ FAULT DETECTED' : 'NONE'; faultEl.className = 'data-val ' + (fault ? 'c-red' : 'c-green'); }
   var faultPill = document.getElementById('fault-pill');
   if (faultPill) faultPill.style.display = fault ? 'inline-flex' : 'none';
 
-  // State Badges Text Insertion (Synced strictly with modern CSS keywords)
   setText('pump-badge',  S.pump  ? 'RUNNING' : 'STOPPED');
   var pBadge = document.getElementById('pump-badge');
   if (pBadge) pBadge.className = S.pump ? 'val green' : 'val red';
@@ -253,7 +243,6 @@ function handleData(d) {
   var rBadge = document.getElementById('rain-badge');
   if (rBadge) rBadge.className = d.rain ? 'val blue' : 'val yellow';
 
-  // Evaluates Sensor Health Grid Status Triggers 
   setSensorDot('dot-soil',  d.soil_ok !== false);
   setSensorDot('dot-rain',  d.rain_ok !== false);
   setSensorDot('dot-dht',   d.dht_ok !== false);
@@ -275,11 +264,9 @@ function updateRecommendations(d, thresh) {
   var tank = parseFloat(d.tank) || 0;
   var soil = parseFloat(d.soil) || 0;
   var temp = parseFloat(d.temp) || 0;
-  var rain = d.rain === 1 || d.rain === true;
   var fault = d.fault === 1 || d.fault === true || d.fault === "SYSTEM_ERR";
   var pump = d.pump === 1 || d.pump === true;
 
-  // 1. Refilling & Tank Storage Rules
   if (tank > 20 && tank <= 26) {
     msgs.push({type: 'info', text: 'ℹ️ <strong>Tank Refilling Prediction:</strong> Water level has reached ' + tank.toFixed(0) + '% and continues to decline. The Refilling Pump is projected to trigger automatically shortly.'});
   } else if (tank <= 20 && pump) {
@@ -288,14 +275,12 @@ function updateRecommendations(d, thresh) {
     msgs.push({type: 'critical', text: '🚨 <strong>Refilling Fault:</strong> Water level is below 20% but the Refilling Pump remains OFF. Inspect wiring or switch to Manual Control to prevent dry-out.'});
   }
 
-  // 2. Irrigation & Soil Moisture Rules
   if (soil <= thresh && pump) {
     msgs.push({type: 'success', text: '💧 <strong>Field Irrigation Active:</strong> Soil moisture has reached the lower threshold limit. Irrigation Pump is active (ON) to restore optimal moisture.'});
   } else if (temp >= 32) {
     msgs.push({type: 'warning', text: '🔥 <strong>Thermal Stress Warning:</strong> Ambient temperatures are exceptionally high (' + temp.toFixed(1) + '°C). Foliar transpiration is elevated; monitoring root-zone uptake.'});
   }
 
-  // 3. Overflow Protection & Spill Rules
   if (tank >= 85 && tank <= 95 && pump) {
     msgs.push({type: 'info', text: '📈 <strong>Capacity Forecast:</strong> Tank level is at ' + tank.toFixed(0) + '%. Projected to reach 100% capacity shortly for automatic pump shutdown.'});
   } else if (tank >= 98 && pump) {
@@ -316,7 +301,6 @@ function updateRecommendations(d, thresh) {
     msgs.push({type: 'info', text: '✅ <strong>System Stable:</strong> All hydrological, thermal, and mechanical parameters are operating within nominal academic thresholds.'});
   }
 
-  // Render HTML to DOM
   container.innerHTML = msgs.map(function(m) {
     var borderCol = m.type === 'critical' ? '#ef4444' : (m.type === 'warning' ? '#f59e0b' : (m.type === 'success' ? '#10b981' : '#0077cc'));
     return '<div class="recommendation-item" style="border-left-color: ' + borderCol + ';"><span>' + m.text + '</span></div>';
@@ -420,5 +404,3 @@ window.addEventListener('load', function(){
   setConnStatus('disconnected'); 
   connectFirebase(); 
 });
-
-```
